@@ -19,9 +19,10 @@
 apiVersion: v2
 name: cluster
 description: Deploys and manages a CloudNativePG cluster and its associated resources.
-icon: https://raw.githubusercontent.com/cloudnative-pg/artwork/main/cloudnativepg-logo.svg
+kubeVersion: ">=1.29.0-0"
+icon: https://raw.githubusercontent.com/cloudnative-pg/artwork/main/icon/color/cloudnativepg-icon-color.svg
 type: application
-version: 0.6.0
+version: 0.9.0
 sources:
   - https://github.com/cloudnative-pg/charts
 keywords:

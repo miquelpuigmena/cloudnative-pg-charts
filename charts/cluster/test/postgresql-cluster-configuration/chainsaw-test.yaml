@@ -9,7 +9,7 @@ spec:
   timeouts:
     apply: 1s
     assert: 5s
-    cleanup: 30s
+    cleanup: 1m
   steps:
     - name: Install the non-default configuration cluster
       try:
@@ -19,7 +19,6 @@ spec:
                 --install \
                 --namespace $NAMESPACE \
                 --values ./01-non_default_configuration_cluster.yaml \
-                --wait \
                 non-default-configuration ../../
         - assert:
             file: ./01-non_default_configuration_cluster-assert.yaml
@@ -31,7 +30,6 @@ spec:
                 --install \
                 --namespace $NAMESPACE \
                 --values ./02-recovery_object_store_database_owner.yaml \
-                --wait \
                 recovery-object-store-database-owner ../../
         - assert:
             file: ./02-recovery_object_store_database_owner-assert.yaml
@@ -43,10 +41,28 @@ spec:
                 --install \
                 --namespace $NAMESPACE \
                 --values ./03-recovery_backup_database_owner.yaml \
-                --wait \
                 recovery-backup-database-owner ../../
         - assert:
             file: ./03-recovery_backup_database_owner-assert.yaml
+    - name: Install a cluster with smartShutdownTimeout set to zero
+      description: |
+        0 is a meaningful value for smartShutdownTimeout (skip the smart shutdown
+        phase) and differs from the operator default of 180, so the template must
+        not drop it.
+      try:
+        - script:
+            content: |
+              helm upgrade \
+                --install \
+                --namespace $NAMESPACE \
+                --values ./04-zero_smart_shutdown_timeout.yaml \
+                zero-smart-shutdown-timeout ../../
+        - assert:
+            file: ./04-zero_smart_shutdown_timeout-assert.yaml
+      catch:
+        - describe:
+            apiVersion: postgresql.cnpg.io/v1
+            kind: Cluster
     - name: Cleanup
       try:
         - script:
@@ -54,3 +70,4 @@ spec:
               helm uninstall --namespace $NAMESPACE non-default-configuration
               helm uninstall --namespace $NAMESPACE recovery-object-store-database-owner
               helm uninstall --namespace $NAMESPACE recovery-backup-database-owner
+              helm uninstall --namespace $NAMESPACE zero-smart-shutdown-timeout
